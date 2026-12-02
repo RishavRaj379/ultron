@@ -562,8 +562,8 @@ export function VoiceAssistant() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-8 pt-2">
-      {/* Top Quick Toggles */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      {/* Top Telemetry Bar */}
+      <div className="hud-glass rounded-2xl px-3.5 py-2.5 mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
           <button
             onClick={() => toggleSetting("wakeWordEnabled", !settings.wakeWordEnabled)}
@@ -603,7 +603,7 @@ export function VoiceAssistant() {
               e.target.value as UltronSettings["speechLang"]
             )
           }
-          className="rounded-full border border-white/10 bg-[#0b0e16] px-3 py-1 text-xs text-zinc-300 outline-none focus:border-cyan-400/60"
+          className="rounded-full border border-white/10 bg-[#070a11] px-3 py-1 text-xs text-zinc-300 outline-none focus:border-cyan-400/60"
         >
           <option value="en-IN">English + Hinglish (IN)</option>
           <option value="hi-IN">Hindi / Hinglish</option>
@@ -744,19 +744,19 @@ export function VoiceAssistant() {
           setInputText("");
           sendMessageToUltron(val);
         }}
-        className="mb-4 flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2 focus-within:border-[#ff3046]/60 transition-colors"
+        className="hud-glass mb-4 flex items-center gap-2 rounded-2xl px-3.5 py-2.5 focus-within:border-[#ff3046]/60 transition-colors"
       >
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          placeholder='Ask Ultron anything... (e.g. "meeting kal 4 baje set karo")'
+          placeholder='Command Ultron... (e.g. "meeting kal 4 baje set karo")'
           className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 outline-none"
         />
         <button
           type="submit"
           disabled={!inputText.trim() || coreState === "thinking"}
-          className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#ff3046] text-white hover:bg-[#ff475b] disabled:opacity-40 transition-colors"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff3046] to-[#cc1428] text-white shadow-[0_0_16px_rgba(255,48,70,0.4)] hover:brightness-110 disabled:opacity-40 transition-all"
           aria-label="Send message"
         >
           <Send className="h-4 w-4" />
@@ -764,9 +764,9 @@ export function VoiceAssistant() {
       </form>
 
       {/* Chat History */}
-      <div className="flex items-center justify-between mb-2">
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
-          Neural Log ({messages.length})
+      <div className="flex items-center justify-between mb-2 px-1">
+        <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+          Neural Transcript ({messages.length})
         </span>
         {messages.length > 0 && (
           <button
@@ -779,7 +779,7 @@ export function VoiceAssistant() {
         )}
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/40 p-4 min-h-[200px] max-h-[380px]">
+      <div className="hud-glass flex-1 space-y-3 overflow-y-auto rounded-2xl p-4 min-h-[200px] max-h-[380px]">
         {messages.length === 0 ? (
           <div className="flex h-full min-h-[160px] flex-col items-center justify-center text-center text-zinc-500">
             <p className="text-sm text-zinc-400">

@@ -148,7 +148,7 @@ export default function IntegrationsPage() {
       )}
 
       {/* Connection Card */}
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-4">
+      <div className="hud-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">

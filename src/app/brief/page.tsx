@@ -128,7 +128,7 @@ export default function BriefPage() {
       </div>
 
       {/* Watchlist Editor */}
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+      <div className="hud-glass rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs uppercase tracking-wider text-zinc-400">
             Stock Watchlist
@@ -185,7 +185,7 @@ export default function BriefPage() {
 
           {/* Quick Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
+            <div className="hud-glass rounded-2xl p-4">
               <div className="flex items-center gap-2 text-xs font-mono text-cyan-300 mb-2">
                 <Calendar className="h-4 w-4" />
                 <span>TODAY&apos;S CALENDAR ({brief.calendarEvents.length})</span>

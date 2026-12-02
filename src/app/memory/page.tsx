@@ -81,7 +81,7 @@ export default function MemoryPage() {
       {/* Add Memory Form */}
       <form
         onSubmit={handleAdd}
-        className="flex flex-col sm:flex-row gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3"
+        className="hud-glass flex flex-col sm:flex-row gap-2 rounded-2xl p-3"
       >
         <select
           value={newCategory}
@@ -150,7 +150,7 @@ export default function MemoryPage() {
           visible.map((item) => (
             <div
               key={item.id}
-              className="flex items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 hover:border-white/20 transition-colors"
+              className="hud-glass flex items-start justify-between gap-3 rounded-2xl p-4 hover:border-white/20 transition-colors"
             >
               <div className="flex-1 space-y-1.5">
                 <div className="flex items-center gap-2">

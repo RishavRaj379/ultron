@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #030407;
-  --foreground: #f2f5f9;
+  --background: #030408;
+  --foreground: #f4f7fb;
   --ultron-red: #ff3046;
   --ultron-cyan: #00e5ff;
 }
@@ -16,19 +16,28 @@
 
 html,
 body {
-  background-color: #030407;
-  color: #f2f5f9;
+  background-color: #030408;
+  color: #f4f7fb;
   overflow-x: hidden;
 }
 
-/* Subtle futuristic HUD grid */
+/* Modern Advanced AI System Backdrop */
 .bg-hud-grid {
+  background-color: #030408;
   background-image:
-    radial-gradient(circle at 50% 28%, rgba(255, 48, 70, 0.14), transparent 52%),
-    radial-gradient(circle at 50% 30%, rgba(0, 229, 255, 0.08), transparent 65%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(ellipse 65% 45% at 50% 18%, rgba(255, 48, 70, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 50% 25%, rgba(0, 229, 255, 0.08), transparent 75%),
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.hud-glass {
+  background: linear-gradient(180deg, rgba(16, 20, 30, 0.72) 0%, rgba(8, 10, 16, 0.85) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 @keyframes ultronSpin {
@@ -53,10 +62,10 @@ body {
   0%,
   100% {
     transform: scale(0.97);
-    opacity: 0.88;
+    opacity: 0.9;
   }
   50% {
-    transform: scale(1.04);
+    transform: scale(1.03);
     opacity: 1;
   }
 }
@@ -65,37 +74,36 @@ body {
   0%,
   100% {
     transform: scale(0.95);
-    box-shadow: 0 0 35px rgba(255, 48, 70, 0.65), 0 0 70px rgba(0, 229, 255, 0.35);
+    box-shadow: 0 0 40px rgba(255, 48, 70, 0.7), 0 0 80px rgba(0, 229, 255, 0.35);
   }
   50% {
-    transform: scale(1.1);
-    box-shadow: 0 0 65px rgba(255, 48, 70, 0.95), 0 0 110px rgba(0, 229, 255, 0.55);
+    transform: scale(1.09);
+    box-shadow: 0 0 70px rgba(255, 48, 70, 0.95), 0 0 120px rgba(0, 229, 255, 0.55);
   }
 }
 
 .animate-ultron-spin {
-  animation: ultronSpin 18s linear infinite;
+  animation: ultronSpin 22s linear infinite;
 }
 
 .animate-ultron-spin-reverse {
-  animation: ultronSpinReverse 12s linear infinite;
+  animation: ultronSpinReverse 14s linear infinite;
 }
 
 .animate-ultron-breathe {
-  animation: ultronBreathe 3.6s ease-in-out infinite;
+  animation: ultronBreathe 3.8s ease-in-out infinite;
 }
 
 .animate-ultron-listen {
-  animation: ultronListen 1.15s ease-in-out infinite;
+  animation: ultronListen 1.1s ease-in-out infinite;
 }
 
-/* Custom sleek scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 48, 70, 0.35);
