@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "ULTRON",
   webDir: "www",
   server: {
-    url: process.env.ULTRON_URL || "https://ultron-murex-omega.vercel.app",
+    url: process.env.ULTRON_URL || "https://ultron.rishav.tech",
     cleartext: false,
   },
   android: {

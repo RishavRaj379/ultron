@@ -9,8 +9,8 @@ const {
 } = require("electron");
 const path = require("path");
 
-// Point this to your live Vercel URL (or https:///ultron-murex-omega.vercel.app for local dev)
-const ULTRON_URL = process.env.ULTRON_URL || "https://ultron-murex-omega.vercel.app";
+// Point this to your live ULTRON URL
+const ULTRON_URL = process.env.ULTRON_URL || "https://ultron.rishav.tech";
 
 let mainWindow = null;
 let tray = null;
