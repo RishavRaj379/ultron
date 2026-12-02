@@ -22,12 +22,29 @@ function getGeminiClient(): GoogleGenAI {
 export interface UltronBrainResponse {
   reply: string;
   extractedMemories: { category: MemoryCategory; content: string }[];
-  intent: "chat" | "create_calendar_event" | "read_calendar" | "youtube_overview";
+  intent:
+    | "chat"
+    | "create_calendar_event"
+    | "read_calendar"
+    | "youtube_overview"
+    | "web_search"
+    | "send_whatsapp"
+    | "send_email"
+    | "call_phone"
+    | "open_url";
   calendarEvent?: {
     summary: string;
     startIso: string;
     endIso: string;
     description?: string;
+  };
+  searchQuery?: string;
+  actionPayload?: {
+    to?: string;
+    subject?: string;
+    body?: string;
+    url?: string;
+    label?: string;
   };
 }
 
@@ -67,6 +84,11 @@ ${memoryBlock}
 - If Boss asks to schedule/set/book a meeting or calendar event (e.g. "meeting kal 4 baje set karo", "schedule a call tomorrow at 3pm"), set intent to "create_calendar_event" and populate calendarEvent with ISO-8601 timestamps WITH timezone offset or valid local ISO (e.g. "2026-12-03T16:00:00+05:30"), defaulting duration to 30 minutes if not specified.
 - If Boss asks about today's schedule/meetings/calendar, set intent to "read_calendar".
 - If Boss asks about their YouTube channel stats, videos, or comments, set intent to "youtube_overview".
+- If Boss asks for live/real-time info, news, weather, stock price, or says "search / google karo", set intent to "web_search" and put the search query in searchQuery.
+- If Boss asks to send a WhatsApp message (e.g. "Mom ko WhatsApp bhejo...", "message Rahul on WhatsApp"), set intent to "send_whatsapp" and populate actionPayload { to (digits with country code if known, else ""), body (the message text), label ("WhatsApp Message") }.
+- If Boss asks to write/send an email (e.g. "mail likh do...", "send email to..."), set intent to "send_email" and populate actionPayload { to (email if known, else ""), subject, body, label ("Compose Email") }.
+- If Boss asks to call a number, set intent to "call_phone" and populate actionPayload { to (phone number), label ("Call") }.
+- If Boss asks to open a website or app (e.g. "YouTube kholo", "open Gmail", "open Maps"), set intent to "open_url" and populate actionPayload { url (full https:// URL), label }.
 - Otherwise set intent to "chat".
 
 7. Memory extraction:
@@ -85,7 +107,28 @@ ${memoryBlock}
           reply: { type: Type.STRING },
           intent: {
             type: Type.STRING,
-            enum: ["chat", "create_calendar_event", "read_calendar", "youtube_overview"],
+            enum: [
+              "chat",
+              "create_calendar_event",
+              "read_calendar",
+              "youtube_overview",
+              "web_search",
+              "send_whatsapp",
+              "send_email",
+              "call_phone",
+              "open_url",
+            ],
+          },
+          searchQuery: { type: Type.STRING },
+          actionPayload: {
+            type: Type.OBJECT,
+            properties: {
+              to: { type: Type.STRING },
+              subject: { type: Type.STRING },
+              body: { type: Type.STRING },
+              url: { type: Type.STRING },
+              label: { type: Type.STRING },
+            },
           },
           extractedMemories: {
             type: Type.ARRAY,
@@ -127,6 +170,8 @@ ${memoryBlock}
         ? parsed.extractedMemories
         : [],
       calendarEvent: parsed.calendarEvent,
+      searchQuery: parsed.searchQuery,
+      actionPayload: parsed.actionPayload,
     };
   } catch {
     return {
@@ -135,6 +180,34 @@ ${memoryBlock}
       extractedMemories: [],
     };
   }
+}
+
+export async function runLiveWebSearch(params: {
+  query: string;
+  userMessage: string;
+}): Promise<{ answer: string; sources: { title: string; uri: string }[] }> {
+  const ai = getGeminiClient();
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: `Boss asked: "${params.userMessage}"\nSearch query: ${params.query}\nGive a crisp, accurate, 2-3 sentence answer as ULTRON calling the user "Boss". Match the Boss's language (English or Hinglish).`,
+    config: {
+      tools: [{ googleSearch: {} }],
+      temperature: 0.3,
+    },
+  });
+
+  const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+  const sources: { title: string; uri: string }[] = [];
+  for (const c of chunks) {
+    if (c.web?.uri) {
+      sources.push({ title: c.web.title || c.web.uri, uri: c.web.uri });
+    }
+  }
+
+  return {
+    answer: response.text || "I scanned the web, Boss, but found no clear result.",
+    sources: sources.slice(0, 4),
+  };
 }
 
 export async function generateYouTubeSuggestions(params: {

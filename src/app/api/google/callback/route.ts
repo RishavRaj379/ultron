@@ -61,11 +61,20 @@ export async function GET(req: NextRequest) {
     scope: data.scope || "",
   };
 
+  const encryptedSession = encryptSession(session);
+
+  if (state.endsWith(":apk")) {
+    const appDeepLink = `ultron://auth?token=${encodeURIComponent(encryptedSession)}`;
+    const res = NextResponse.redirect(appDeepLink);
+    res.cookies.delete(GOOGLE_STATE_COOKIE);
+    return res;
+  }
+
   const res = NextResponse.redirect(
     new URL("/integrations?connected=1", req.nextUrl.origin)
   );
   res.cookies.delete(GOOGLE_STATE_COOKIE);
-  res.cookies.set(GOOGLE_SESSION_COOKIE, encryptSession(session), {
+  res.cookies.set(GOOGLE_SESSION_COOKIE, encryptedSession, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

@@ -17,12 +17,14 @@ export async function GET(req: NextRequest) {
   }
 
   const mode = req.nextUrl.searchParams.get("mode");
+  const source = req.nextUrl.searchParams.get("source");
   const scopes =
     mode === "write"
       ? [...READONLY_SCOPES, CALENDAR_WRITE_SCOPE]
       : READONLY_SCOPES;
 
-  const state = crypto.randomBytes(16).toString("hex");
+  const state =
+    crypto.randomBytes(16).toString("hex") + (source === "apk" ? ":apk" : "");
   const redirectUri = getGoogleRedirectUri(req.nextUrl.origin);
 
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");

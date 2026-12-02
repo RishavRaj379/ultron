@@ -127,9 +127,31 @@ export function VoiceAssistant() {
 
   const speakText = useCallback(
     async (text: string) => {
-      if (!settings.autoSpeak || !text.trim()) return;
+      if (!settings.autoSpeak || !text.trim()) {
+        setCoreState("idle");
+        return;
+      }
       stopAudio();
       setCoreState("speaking");
+
+      let pulsePhase = 0;
+      const startPulse = () => {
+        const loop = () => {
+          pulsePhase = (pulsePhase + 0.14) % (Math.PI * 2);
+          setAudioLevel(0.28 + Math.abs(Math.sin(pulsePhase)) * 0.58);
+          animFrameRef.current = requestAnimationFrame(loop);
+        };
+        animFrameRef.current = requestAnimationFrame(loop);
+      };
+
+      const finishSpeak = () => {
+        if (animFrameRef.current) {
+          cancelAnimationFrame(animFrameRef.current);
+          animFrameRef.current = null;
+        }
+        setAudioLevel(0);
+        setCoreState("idle");
+      };
 
       try {
         const res = await fetch("/api/tts", {
@@ -147,72 +169,50 @@ export function VoiceAssistant() {
         const audio = new Audio(url);
         audioRef.current = audio;
 
-        // Connect Web Audio API analyser to drive the reactive Core
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        const ctx = new AudioCtx();
-        const source = ctx.createMediaElementSource(audio);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 64;
-        source.connect(analyser);
-        analyser.connect(ctx.destination);
-
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        const tick = () => {
-          analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-          const avg = sum / (dataArray.length * 255);
-          setAudioLevel(Math.min(1, avg * 2.2));
-          animFrameRef.current = requestAnimationFrame(tick);
-        };
+        const safetyTimeout = setTimeout(() => {
+          URL.revokeObjectURL(url);
+          finishSpeak();
+        }, 30000);
 
         audio.onplay = () => {
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
-          tick();
+          startPulse();
         };
 
         audio.onended = () => {
-          if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+          clearTimeout(safetyTimeout);
           URL.revokeObjectURL(url);
-          ctx.close().catch(() => {});
-          setAudioLevel(0);
-          setCoreState("idle");
+          finishSpeak();
         };
 
         audio.onerror = () => {
-          if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+          clearTimeout(safetyTimeout);
           URL.revokeObjectURL(url);
-          setAudioLevel(0);
-          setCoreState("idle");
+          finishSpeak();
         };
 
         await audio.play();
       } catch {
-        // Fallback to browser speechSynthesis if ElevenLabs key is not set
+        // Fallback to browser speechSynthesis if ElevenLabs or autoplay fails
         if (typeof window !== "undefined" && "speechSynthesis" in window) {
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = settings.speechLang;
-          let pulse = 0;
-          const pulseId = setInterval(() => {
-            pulse = (pulse + 0.35) % 1;
-            setAudioLevel(0.25 + Math.abs(Math.sin(pulse * Math.PI)) * 0.55);
-          }, 90);
-          utter.onend = () => {
-            clearInterval(pulseId);
-            setAudioLevel(0);
-            setCoreState("idle");
-          };
-          utter.onerror = () => {
-            clearInterval(pulseId);
-            setAudioLevel(0);
-            setCoreState("idle");
-          };
-          window.speechSynthesis.speak(utter);
+          try {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = settings.speechLang;
+            startPulse();
+            const fallbackTimer = setTimeout(finishSpeak, 15000);
+            utter.onend = () => {
+              clearTimeout(fallbackTimer);
+              finishSpeak();
+            };
+            utter.onerror = () => {
+              clearTimeout(fallbackTimer);
+              finishSpeak();
+            };
+            window.speechSynthesis.speak(utter);
+          } catch {
+            finishSpeak();
+          }
         } else {
-          setCoreState("idle");
+          finishSpeak();
         }
       }
     },
@@ -288,6 +288,16 @@ export function VoiceAssistant() {
         setMessages(updated);
         saveChatHistory(updated);
 
+        // Execute actionable intents (WhatsApp, Email, Phone, Open URL)
+        if (data.action?.url) {
+          const targetUrl = String(data.action.url);
+          if (targetUrl.startsWith("mailto:") || targetUrl.startsWith("tel:")) {
+            window.location.href = targetUrl;
+          } else {
+            window.open(targetUrl, "_blank", "noopener,noreferrer");
+          }
+        }
+
         if (settings.autoSpeak) {
           await speakText(data.reply);
         } else {
@@ -314,6 +324,10 @@ export function VoiceAssistant() {
     try {
       wakeRecognitionRef.current?.stop();
     } catch {}
+    try {
+      recognitionRef.current?.abort();
+    } catch {}
+    recognitionRef.current = null;
 
     const rec = new Ctor();
     rec.continuous = false;
@@ -336,6 +350,7 @@ export function VoiceAssistant() {
     };
 
     rec.onerror = (ev) => {
+      recognitionRef.current = null;
       if (ev.error !== "no-speech" && ev.error !== "aborted") {
         setStatusBanner(`Mic error: ${ev.error}`);
       }
@@ -355,7 +370,12 @@ export function VoiceAssistant() {
 
     recognitionRef.current = rec;
     setCoreState("listening");
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      recognitionRef.current = null;
+      setCoreState("idle");
+    }
   }, [sendMessageToUltron, settings.speechLang, stopAudio]);
 
   const stopListening = useCallback(() => {
@@ -753,6 +773,25 @@ export function VoiceAssistant() {
         </div>
       )}
 
+      {/* Quick Action Chips */}
+      <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
+        {[
+          { label: "Search Web", prompt: "Search latest AI news today" },
+          { label: "WhatsApp", prompt: "WhatsApp message bhejo: Hey, reaching in 10 mins" },
+          { label: "Draft Email", prompt: "Send an email about project update" },
+          { label: "Schedule", prompt: "Aaj ki meetings batao" },
+        ].map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            onClick={() => setInputText(chip.prompt)}
+            className="shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] text-zinc-300 hover:border-cyan-400/50 hover:text-cyan-200 transition-colors"
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+
       {/* Text Input Bar */}
       <form
         onSubmit={(e) => {
@@ -834,9 +873,38 @@ export function VoiceAssistant() {
                 </div>
                 <p>{m.text}</p>
                 {m.action && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 text-[11px] text-cyan-300">
-                    <Calendar className="h-3 w-3" />
-                    <span>{m.action.summary}</span>
+                  <div className="mt-2 space-y-1.5">
+                    {m.action.url ? (
+                      <a
+                        href={m.action.url}
+                        target={m.action.url.startsWith("http") ? "_blank" : undefined}
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-400/15 px-3 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-400/25"
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        <span>{m.action.summary}</span>
+                      </a>
+                    ) : (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 text-[11px] text-cyan-300">
+                        <Calendar className="h-3 w-3" />
+                        <span>{m.action.summary}</span>
+                      </div>
+                    )}
+                    {m.action.sources && m.action.sources.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {m.action.sources.map((s, idx) => (
+                          <a
+                            key={idx}
+                            href={s.uri}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] text-cyan-300 hover:border-cyan-400/40 max-w-[180px] truncate"
+                          >
+                            {s.title}
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

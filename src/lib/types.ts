@@ -55,8 +55,19 @@ export interface YouTubeCommentItem {
 }
 
 export interface UltronActionResult {
-  type: "calendar_created" | "calendar_read" | "youtube_summary" | "meeting_saved";
+  type:
+    | "calendar_created"
+    | "calendar_read"
+    | "youtube_summary"
+    | "meeting_saved"
+    | "web_search"
+    | "send_whatsapp"
+    | "send_email"
+    | "call_phone"
+    | "open_url";
   summary: string;
+  url?: string;
+  sources?: { title: string; uri: string }[];
   data?: unknown;
 }
 
