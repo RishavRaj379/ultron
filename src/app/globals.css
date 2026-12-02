@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --background: #030407;
+  --foreground: #f2f5f9;
+  --ultron-red: #ff3046;
+  --ultron-cyan: #00e5ff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html,
+body {
+  background-color: #030407;
+  color: #f2f5f9;
+  overflow-x: hidden;
+}
+
+/* Subtle futuristic HUD grid */
+.bg-hud-grid {
+  background-image:
+    radial-gradient(circle at 50% 28%, rgba(255, 48, 70, 0.14), transparent 52%),
+    radial-gradient(circle at 50% 30%, rgba(0, 229, 255, 0.08), transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+@keyframes ultronSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ultronSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ultronBreathe {
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes ultronListen {
+  0%,
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 35px rgba(255, 48, 70, 0.65), 0 0 70px rgba(0, 229, 255, 0.35);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 65px rgba(255, 48, 70, 0.95), 0 0 110px rgba(0, 229, 255, 0.55);
+  }
+}
+
+.animate-ultron-spin {
+  animation: ultronSpin 18s linear infinite;
+}
+
+.animate-ultron-spin-reverse {
+  animation: ultronSpinReverse 12s linear infinite;
+}
+
+.animate-ultron-breathe {
+  animation: ultronBreathe 3.6s ease-in-out infinite;
+}
+
+.animate-ultron-listen {
+  animation: ultronListen 1.15s ease-in-out infinite;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 48, 70, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 48, 70, 0.65);
+}
