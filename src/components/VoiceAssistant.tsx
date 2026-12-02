@@ -397,12 +397,25 @@ export function VoiceAssistant() {
       }
     };
 
+    let cancelled = false;
+    let restartTimer: ReturnType<typeof setTimeout> | null = null;
+
+    rec.onerror = (ev) => {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        cancelled = true;
+      }
+    };
+
     rec.onend = () => {
-      // Restart wake listener if still enabled and idle
-      if (settings.wakeWordEnabled && coreState === "idle" && !meetingActive) {
-        try {
-          rec.start();
-        } catch {}
+      // Restart wake listener with a 1.5s backoff to prevent rapid beep loops on Android
+      if (!cancelled && settings.wakeWordEnabled && coreState === "idle" && !meetingActive) {
+        restartTimer = setTimeout(() => {
+          if (!cancelled) {
+            try {
+              rec.start();
+            } catch {}
+          }
+        }, 1500);
       }
     };
 
@@ -412,7 +425,10 @@ export function VoiceAssistant() {
     } catch {}
 
     return () => {
+      cancelled = true;
+      if (restartTimer) clearTimeout(restartTimer);
       rec.onend = null;
+      rec.onerror = null;
       try {
         rec.stop();
       } catch {}
@@ -615,11 +631,13 @@ export function VoiceAssistant() {
       <div className="my-2 flex flex-col items-center">
         <UltronCore state={coreState} audioLevel={audioLevel} />
 
-        {interimText && (
-          <p className="mt-2 max-w-lg text-center font-mono text-xs text-cyan-300/90">
-            &ldquo;{interimText}&rdquo;
-          </p>
-        )}
+        <div className="mt-2 min-h-[22px] flex items-center justify-center">
+          {interimText && (
+            <p className="max-w-lg text-center font-mono text-xs text-cyan-300/90 truncate">
+              &ldquo;{interimText}&rdquo;
+            </p>
+          )}
+        </div>
 
         {/* Big Mic Button + Meeting Mode + Morning Brief */}
         <div className="mt-4 flex items-center gap-4">

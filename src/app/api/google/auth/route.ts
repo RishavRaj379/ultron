@@ -8,7 +8,7 @@ import {
 } from "@/lib/server/googleAuth";
 
 export async function GET(req: NextRequest) {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   if (!clientId) {
     return NextResponse.json(
       { error: "GOOGLE_CLIENT_ID is not configured on the server." },

@@ -1,6 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
+node_modules/
 /node_modules
 /.pnp
 .pnp.*
@@ -9,6 +10,15 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+
+# desktop & mobile build artifacts
+desktop/dist/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/ULTRON.apk
+*.exe
+*.apk
 
 # testing
 /coverage

@@ -1,0 +1,16 @@
+{
+  "name": "ultron-mobile",
+  "version": "1.0.0",
+  "description": "ULTRON Native Android Wrapper (Capacitor + Background Assistant Service)",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

@@ -73,8 +73,8 @@ export async function getValidGoogleSession(): Promise<{
 
   // Refresh if within 60s of expiry
   if (Date.now() > session.expires_at - 60_000 && session.refresh_token) {
-    const clientId = process.env.GOOGLE_CLIENT_ID;
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
     if (!clientId || !clientSecret) return { session: null };
 
     const res = await fetch("https://oauth2.googleapis.com/token", {
